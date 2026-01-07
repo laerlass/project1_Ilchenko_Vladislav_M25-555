@@ -1,16 +1,18 @@
-from utils import random_event, describe_current_room
+from utils import describe_current_room, random_event
+
 
 def show_inventory(game_state):
     """
     Показывает содержимое инвентаря игрока или сообщает, что инвентарь пуст.
     """
-    inventory = game_state.get('player_inventory', [])
+    inventory = game_state.get('inventory', [])
     if inventory:
         print("Ваш инвентарь:")
         for item in inventory:
             print(f"- {item}")
     else:
         print("Инвентарь пуст.")
+
 
 def get_input(prompt="> "):
     try:
@@ -20,11 +22,13 @@ def get_input(prompt="> "):
         print("\nВыход из игры.")
         return "quit"
 
+
 def move_player(game_state, direction):
     """
     Перемещает игрока по лабиринту.
     Аргументы:
-        game_state (dict): состояние игры, содержит текущую комнату, счетчик шагов и описание комнат.
+        game_state (dict): состояние игры, содержит текущую комнату, 
+        счетчик шагов и описание комнат.
         direction (str): направление движения ('north', 'east', 'south', 'west').
     """
 
@@ -39,7 +43,9 @@ def move_player(game_state, direction):
         new_room = exits[direction]
         if new_room == "treasure_room":
             if "rusty_key" in inventory:
-                print("Вы используете найденный ключ, чтобы открыть путь в комнату сокровищ.")
+                print(
+                    "Вы используете найденный ключ, чтобы открыть путь в комнату "
+                    "сокровищ.")
                 game_state["current_room"] = new_room
                 game_state["steps"] += 1
                 # Выводим описание новой комнаты
@@ -56,6 +62,7 @@ def move_player(game_state, direction):
     else:
         # Если выхода нет — сообщение
         print("Нельзя пойти в этом направлении.")
+
 
 def take_item(game_state, item_name):
     """
@@ -80,9 +87,10 @@ def take_item(game_state, item_name):
             # Удалить предмет из комнаты
             items.remove(item_name)
             print(f"Вы подняли: {item_name}")
-            random_event(game_state)
+            # random_event(game_state)
     else:
         print("Такого предмета здесь нет.")
+
 
 def use_item(game_state, item_name):
     """

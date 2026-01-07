@@ -1,8 +1,9 @@
 import math
 
+
 def describe_current_room(game_state):
     from constants import ROOMS
-    
+
     room_key = game_state['current_room']
     room = ROOMS[room_key]
 
@@ -29,24 +30,28 @@ def describe_current_room(game_state):
     if room.get('puzzle'):
         print("Кажется, здесь есть загадка (используйте команду solve).")
 
+
 def solve_puzzle(game_state):
     """
     Функция решения загадок в текущей комнате.
     game_state: dict с ключами 'current_room', 'rooms', 'player'
     """
-    room = game_state['rooms'][game_state['current_room']]
+    room_key = game_state["current_room"]
+    room = game_state["rooms"][room_key]
     puzzle = room.get('puzzle')
     if not puzzle:
         print("Загадок здесь нет.")
         return
 
-    print(puzzle['question'])
-    user_answer = input("Ваш ответ: ")
+    question = puzzle['question']
+    answers = puzzle['answers']
+    reward = puzzle['reward']
 
-    question, answers, reward = puzzle
+    print(question)
+
     user_answer = input("Ответ: ").strip().lower()
     valid_answers = [a.lower() for a in answers]
-    
+
     # Проверяем ответ
     if user_answer in valid_answers:
         print("Вы успешно решили загадку!")
@@ -57,54 +62,46 @@ def solve_puzzle(game_state):
             game_state['inventory'].append(reward)
             print(f"Вы получили награду: {reward}")
     else:
-        print("Неверно. Попробуйте снова.")
-        if room == "trap_room":
+        print("Неверно. Попробуйте снова.", room_key)
+        if room_key == "trap_room":
             from utils import trigger_trap
             trigger_trap(game_state)
 
-def attempt_open_treasure(game_state):
-    global game_over
 
-    room_key = game_state["current_room"]
-    room = game_state["rooms"][room_key]
-    items = room.get("items", [])
+def attempt_open_treasure(game_state):
+    """Попытка открыть главный сундук в сокровищнице."""
+
+    # Получаем данные из состояния
+
     inventory = game_state.get("inventory", [])
 
-    if "treasure_chest" not in items:
-        print("Здесь нет сундука с сокровищами.")
+    # 1. Проверяем, есть ли у игрока ключ (или магический камень)
+
+    # Можно проверять "treasure_key" или "magic_gem" (как в задании)
+
+    if "treasure_key" in inventory or "magic_gem" in inventory:
+
+        print("Вы используете артефакт, и замок сундука щёлкает. Он открыт!")
+
+        print("В сундуке легендарные сокровища! ВЫ ПОБЕДИЛИ!")
+
+        game_state['game_over'] = True
+
         return
 
-    if "treasure_key" in inventory:
-        print("Вы применяете ключ, и замок щёлкает. Сундук открыт!")
-        items.remove("treasure_chest")
-        room["items"] = items
-        print("В сундуке сокровище! Вы победили!")
-        game_over = True
-        return
+    # 2. Если ключа нет, предлагаем решить загадку (взломать код)
 
-    print("Сундук заперт. Похоже, его можно открыть кодом.")
-    choice = input("Ввести код? (да/нет): ").strip().lower()
+    print("Сундук заперт магической силой. Чтобы взломать его, нужно решить загадку.")
 
-    if choice != "да":
-        print("Вы отступаете от сундука.")
-        return
+    solve_puzzle(game_state)
 
-    puzzle = room.get("puzzle")
-    if not puzzle:
-        print("Кода для сундука вы не находите. Взлом не удаётся.")
-        return
-    print(puzzle[0])
-    code = input("Введите код: ")
+    # 3. Проверяем, не стала ли наградой победа (если в solve_puzzle дали treasure)
+    if "treasure" in game_state.get("inventory", []):
 
-    if code and str(code).strip().lower() == str(puzzle[1]).strip().lower():
-        print("Код верный! Замок щёлкает, и сундук открывается.")
-        items.remove("treasure_chest")
-        room["items"] = items
-        room.pop("puzzle", None)
-        print("В сундуке сокровище! Вы победили!")
-        game_over = True
-    else:
-        print("Код неверный. Сундук остаётся запертым.")
+        print("Код верный! Сундук открыт. Вы победили!")
+
+        game_state['game_over'] = True
+
 
 def pseudo_random(seed, modulo):
     """
@@ -115,6 +112,7 @@ def pseudo_random(seed, modulo):
     fractional_part = x - math.floor(x)
     result = int(fractional_part * modulo)
     return result
+
 
 def show_help(commands):
     print("Доступные команды:")
@@ -145,12 +143,13 @@ def trigger_trap(game_state):
         else:
             print("Вам удалось избежать фатальных последствий!")
 
+
 def random_event(game_state):
     """
     Имитация случайных событий при перемещении игрока.
     Используйте pseudo_random() для определения события.
     """
-    # Событие происходит с низкой вероятностью (например, 1/10)
+
     if pseudo_random(game_state['steps'], 10) != 0:
         return  # Ничего не произошло
 
@@ -159,6 +158,8 @@ def random_event(game_state):
     current_room = game_state["current_room"]
     rooms = game_state["rooms"]
     inventory = game_state.get("inventory", [])
+
+    print('Будет ли удача на твоей стороне?', event_type)
 
     if event_type == 0:
         # Сценарий 1 — находка

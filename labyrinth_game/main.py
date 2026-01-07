@@ -1,14 +1,15 @@
 # main.py
-from constants import ROOMS, COMMANDS
+from constants import COMMANDS, ROOMS
 from player_actions import move_player, take_item, use_item
-from utils import describe_current_room, attempt_open_treasure, solve_puzzle, show_help
+from utils import attempt_open_treasure, describe_current_room, show_help, solve_puzzle
+
 
 def process_command(game_state, command):
     """
     Обрабатывает команду пользователя.
     """
     parts = command.strip().split(maxsplit=1)
-    cmd = parts[0].lower()
+    cmd = parts[0].lower() if parts else ""
     arg = parts[1] if len(parts) > 1 else ""
 
     directions = {"north", "south", "east", "west"}
@@ -56,6 +57,7 @@ def process_command(game_state, command):
             print("Неизвестная команда. Попробуйте еще раз.")
     return True
 
+
 def main():
     game_state = {
         "current_room": "entrance",
@@ -63,7 +65,7 @@ def main():
         "rooms": ROOMS,
         "inventory": [],
         "game_over": False
-        
+
     }
     print("Добро пожаловать в Лабиринт сокровищ!")
     describe_current_room(game_state)
@@ -75,6 +77,7 @@ def main():
 
     if game_state['game_over']:
         print("Игра завершена. Поздравляем с победой!")
+
 
 if __name__ == "__main__":
     main()
